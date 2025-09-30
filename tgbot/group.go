@@ -19,7 +19,11 @@ func HandleNewMember(bot *tgbotapi.BotAPI, update tgbotapi.Update) {
 
 	// 遍历新加入的成员
 	for _, member := range newMembers {
-		log.Printf("新成员: %s (%d) 已加入群组", member.FirstName, member.ID)
+		log.Printf("新成员: %s(%d) 已加入群组, 姓名：%s %s",
+			member.UserName,
+			member.ID,
+			member.FirstName,
+			member.LastName)
 
 		// 检查是否在黑名单
 		if isBlacklisted(member.ID) {
@@ -27,12 +31,12 @@ func HandleNewMember(bot *tgbotapi.BotAPI, update tgbotapi.Update) {
 			kickMember(bot, chatID, member.ID)
 			// 发送通知消息
 			sendMessage(bot, chatID,
-				"⚠️ 检测到黑名单用户 "+member.FirstName+", 已自动移除！")
+				"⚠️ 检测到黑名单用户 "+member.UserName+", 已自动移除！")
 			continue
 		}
 
 		// 发送欢迎消息
-		welcomeMessage := "欢迎 " + member.FirstName + " 加入群组！\n\n" +
+		welcomeMessage := "欢迎 " + member.UserName + " 加入群组！\n\n" +
 			"请遵守群规，享受愉快的交流体验！\n\n" +
 			"📌 重要提示：本群禁止广告、刷屏和不当言论"
 
