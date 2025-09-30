@@ -56,7 +56,7 @@ func main() {
 	// 在goroutine中启动HTTP服务，避免阻塞消息处理
 	go func() {
 		log.Println("Listening on port", port, ".")
-		if err := http.ListenAndServe(":"+port, nil); err != nil {
+		if err := http.ListenAndServe("0.0.0.0:"+port, nil); err != nil {
 			log.Fatalf("Failed to start server: %v", err)
 		}
 	}()
