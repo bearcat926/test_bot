@@ -26,7 +26,7 @@ func main() {
 	log.Printf("Authorized on account %s", bot.Self.UserName)
 
 	// 检查是否已经设置过 Webhook
-	info, err := bot.GetWebhookInfo()
+	_, err = bot.GetWebhookInfo()
 	if err != nil {
 		log.Fatalf("Error getting webhook info: %v", err)
 	}
@@ -51,6 +51,10 @@ func main() {
 		log.Printf("Received message: %v", update.Message)
 		if update.Message == nil {
 			continue
+		}
+		// 检查是否为新成员加入
+		if update.Message.NewChatMembers != nil {
+			tgbot.HandleNewMember(bot, update)
 		}
 		tgbot.HandleIncomingMessage(bot, update.Message)
 	}
@@ -100,4 +104,3 @@ func resetWebhook(bot *tgbotapi.BotAPI, url string) {
 	// 创建新的 Webhook
 	createWebhook(bot, url)
 }
-
