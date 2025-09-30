@@ -47,7 +47,26 @@ func main() {
 		}
 		log.Println("Webhook set successfully")
 	} else {
+		// Webhook 已经设置
 		log.Println("Webhook is already set to the correct URL:", info.URL)
+		// 删除旧的 Webhook
+		deleteWh := tgbotapi.DeleteWebhookConfig{}
+		_, err = bot.Request(deleteWh)
+		if err != nil {
+			log.Printf("Failed to delete webhook: %v", err)
+		}
+		// 创建 Webhook
+		wh, err := tgbotapi.NewWebhook(url)
+		if err != nil {
+			log.Fatalf("Error creating webhook: %v", err)
+		}
+
+		// 设置 Webhook
+		_, err = bot.Request(wh)
+		if err != nil {
+			log.Fatalf("Error setting webhook: %v", err)
+		}
+		log.Println("Webhook set successfully")
 	}
 
 	// 监听webhook是否有更新
