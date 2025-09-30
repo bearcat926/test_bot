@@ -33,41 +33,7 @@ func main() {
 
 	// 如果 Webhook 未设置或 URL 不匹配，则设置新的 Webhook
 	url := TG_WEBHOOK_URL + bot.Token
-	if info.URL == "" || info.URL != url {
-		// 创建 Webhook
-		wh, err := tgbotapi.NewWebhook(url)
-		if err != nil {
-			log.Fatalf("Error creating webhook: %v", err)
-		}
-
-		// 设置 Webhook
-		_, err = bot.Request(wh)
-		if err != nil {
-			log.Fatalf("Error setting webhook: %v", err)
-		}
-		log.Println("Webhook set successfully")
-	} else {
-		// Webhook 已经设置
-		log.Println("Webhook is already set to the correct URL:", info.URL)
-		// 删除旧的 Webhook
-		deleteWh := tgbotapi.DeleteWebhookConfig{}
-		_, err = bot.Request(deleteWh)
-		if err != nil {
-			log.Printf("Failed to delete webhook: %v", err)
-		}
-		// 创建 Webhook
-		wh, err := tgbotapi.NewWebhook(url)
-		if err != nil {
-			log.Fatalf("Error creating webhook: %v", err)
-		}
-
-		// 设置 Webhook
-		_, err = bot.Request(wh)
-		if err != nil {
-			log.Fatalf("Error setting webhook: %v", err)
-		}
-		log.Println("Webhook set successfully")
-	}
+	setupWebhook(bot, url)
 
 	// 监听webhook是否有更新
 	updates := bot.ListenForWebhook("/" + bot.Token)
@@ -89,3 +55,49 @@ func main() {
 		tgbot.HandleIncomingMessage(bot, update.Message)
 	}
 }
+
+// setupWebhook 配置 Telegram Bot 的 Webhook
+func setupWebhook(bot *tgbotapi.BotAPI, webhookURL string) {
+	// 检查是否已经设置过 Webhook
+	info, err := bot.GetWebhookInfo()
+	if err != nil {
+		log.Fatalf("Error getting webhook info: %v", err)
+	}
+
+	// 如果 Webhook 未设置或 URL 不匹配，则设置新的 Webhook
+	if info.URL == "" || info.URL != webhookURL {
+		createWebhook(bot, webhookURL)
+	} else {
+		log.Println("Webhook is already set to the correct URL:", info.URL)
+		// 重新设置 Webhook 以确保配置正确
+		resetWebhook(bot, webhookURL)
+	}
+}
+
+// createWebhook 创建新的 Webhook
+func createWebhook(bot *tgbotapi.BotAPI, url string) {
+	wh, err := tgbotapi.NewWebhook(url)
+	if err != nil {
+		log.Fatalf("Error creating webhook: %v", err)
+	}
+
+	_, err = bot.Request(wh)
+	if err != nil {
+		log.Fatalf("Error setting webhook: %v", err)
+	}
+	log.Println("Webhook set successfully")
+}
+
+// resetWebhook 重置现有的 Webhook
+func resetWebhook(bot *tgbotapi.BotAPI, url string) {
+	// 删除旧的 Webhook
+	deleteWh := tgbotapi.DeleteWebhookConfig{}
+	_, err := bot.Request(deleteWh)
+	if err != nil {
+		log.Printf("Failed to delete webhook: %v", err)
+	}
+
+	// 创建新的 Webhook
+	createWebhook(bot, url)
+}
+
